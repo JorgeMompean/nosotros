@@ -1,10 +1,10 @@
 /* ═══════════════════════════════════════════════════
-   style.css — Punto de entrada principal
-   Importa todos los módulos CSS en orden de cascada
-   ═══════════════════════════════════════════════════ */
+   style.css — Ya no es el punto de entrada.
 
-@import url('variables.css'); /* tokens, temas, reset, scrollbar */
-@import url('header.css');    /* header, hamburguer, filter bar   */
-@import url('timeline.css');  /* timeline vertical + horizontal   */
-@import url('ui.css');        /* modales, form, lightbox, toast,
-                                 FAB, back-to-top                 */
+   Los módulos se enlazan directamente desde index.html
+   (variables → header → timeline → ui) para que el
+   navegador los descargue en paralelo; la antigua
+   cadena @import los cargaba en serie y retrasaba el
+   primer pintado. Este archivo se conserva solo como
+   nota y puede borrarse.
+   ═══════════════════════════════════════════════════ */

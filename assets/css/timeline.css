@@ -315,6 +315,8 @@
   height: 140px;
   overflow: hidden;
   position: relative;
+  background: var(--bg2);
+  /* placeholder mientras carga la foto (evita el hueco en blanco) */
 }
 
 .card-cover img {

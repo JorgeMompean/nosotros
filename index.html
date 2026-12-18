@@ -14,7 +14,16 @@
     href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%231c1921%22/><text x=%2250%%22 y=%2264%%22 font-size=%2244%22 font-family=%22serif%22 font-weight=%22bold%22 fill=%22%23ff4d79%22 text-anchor=%22middle%22>G♥J</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <!-- Fuentes por <link> (antes @import en variables.css, que serializa la carga)
+       y solo los pesos usados: Inter 400-600, Outfit 400-800, Playfair 700 -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap">
+  <!-- Módulos CSS enlazados en paralelo (antes cadena @import en style.css,
+       que el navegador descarga en serie). Orden = orden de cascada anterior. -->
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/header.css">
+  <link rel="stylesheet" href="assets/css/timeline.css">
+  <link rel="stylesheet" href="assets/css/ui.css">
 </head>
 
 <body>
