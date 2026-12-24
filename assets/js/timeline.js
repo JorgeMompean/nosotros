@@ -5,6 +5,20 @@ const Timeline = (() => {
   let _resizeRaf = null;
   let _carouselIntervals = []; // IDs de setInterval activos de carruseles
 
+  // Los eventos pueden venir de una importación JSON: nunca interpolar
+  // título/descripción/URLs en innerHTML sin escapar (XSS almacenado).
+  function _esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+  }
+
+  // Solo URLs de imagen http(s)/blob/data:image; cualquier otra cosa se descarta.
+  function _safeImgUrl(url) {
+    const u = String(url ?? '').trim();
+    return /^(https?:\/\/|blob:|data:image\/)/i.test(u) ? _esc(u) : '';
+  }
+
   function _clearCarousels() {
     _carouselIntervals.forEach(id => clearInterval(id));
     _carouselIntervals = [];
@@ -136,7 +150,7 @@ const Timeline = (() => {
     groups.forEach(group => {
       const yearMark = document.createElement('div');
       yearMark.className = 'h-year-marker';
-      yearMark.innerHTML = `<div class="h-year-dot"></div><span>${group.year}</span>`;
+      yearMark.innerHTML = `<div class="h-year-dot"></div><span>${_esc(group.year)}</span>`;
       track.appendChild(yearMark);
 
       const months = Object.keys(group.months).sort((a, b) => +a - +b);
@@ -241,14 +255,14 @@ const Timeline = (() => {
     const catCfg = CONFIG.CATEGORIES[ev.category] || { emoji: '•' };
 
     card.innerHTML = `
-      ${hasImages ? `<div class="card-cover"><img src="${ev.images[0].thumb || ev.images[0].url}" alt="${ev.title}" loading="lazy"></div>` : ''}
+      ${hasImages ? `<div class="card-cover"><img src="${_safeImgUrl(ev.images[0].thumb || ev.images[0].url)}" alt="${_esc(ev.title)}" loading="lazy" decoding="async"></div>` : ''}
       <div class="card-body">
         <div class="card-meta">
-          <span class="card-person person-badge-${ev.person}">${personCfg.label}</span>
-          <span class="card-cat">${catCfg.label}</span>
+          <span class="card-person person-badge-${_esc(ev.person)}">${_esc(personCfg.label)}</span>
+          <span class="card-cat">${_esc(catCfg.label)}</span>
         </div>
-        <h3 class="card-title">${ev.title}</h3>
-        <p class="card-desc">${ev.description}</p>
+        <h3 class="card-title">${_esc(ev.title)}</h3>
+        <p class="card-desc">${_esc(ev.description)}</p>
         <div class="card-hint">
           <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </div>
@@ -302,7 +316,7 @@ const Timeline = (() => {
 
     const coverHTML = hasImages ? `<div class="h-card-cover${multiImg ? ' is-carousel' : ''}${coverAtBottom ? ' cover-bottom' : ''}">
       ${ev.images.map((img, i) =>
-      `<img src="${img.thumb || img.url}" alt="${ev.title}" loading="lazy" class="h-carousel-img${i === 0 ? ' active' : ''}">`
+      `<img src="${_safeImgUrl(img.thumb || img.url)}" alt="${_esc(ev.title)}" loading="lazy" decoding="async" class="h-carousel-img${i === 0 ? ' active' : ''}">`
     ).join('')}
       ${multiImg ? '<div class="h-carousel-dots">' +
         ev.images.map((_, i) => `<span class="h-carousel-dot${i === 0 ? ' active' : ''}"></span>`).join('') +
@@ -310,11 +324,11 @@ const Timeline = (() => {
     </div>` : '';
 
     const textHTML = `
-      <span class="h-card-title">${ev.title}</span>
-      <span class="h-card-person">${personCfg.label}</span>`;
+      <span class="h-card-title">${_esc(ev.title)}</span>
+      <span class="h-card-person">${_esc(personCfg.label)}</span>`;
 
     cell.innerHTML = `
-      <div class="h-card person-${ev.person}${hasImages ? ' has-cover' : ''}${coverAtBottom ? ' cover-bottom' : ''}" data-person="${ev.person}">
+      <div class="h-card person-${_esc(ev.person)}${hasImages ? ' has-cover' : ''}${coverAtBottom ? ' cover-bottom' : ''}" data-person="${_esc(ev.person)}">
         ${coverAtBottom ? textHTML + coverHTML : coverHTML + textHTML}
       </div>`;
 
